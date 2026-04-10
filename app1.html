@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ciphervault - Vibrant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body, html {
+    margin: 0;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0b0c10, #1f2833, #45a29e);
+    color: white;
+    overflow: hidden;
+    animation: bgMove 20s ease-in-out infinite alternate;
+}
+
+@keyframes bgMove {
+    0% {background-position: 0% 0%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 100%;}
+}
+
+/* Welcome Screen */
+#welcomeScreen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    flex-direction: column;
+    text-align: center;
+    cursor: pointer;
+    animation: fadeIn 1s ease-in-out;
+}
+#welcomeScreen h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px #00f, 0 0 20px #0ff;
+    animation: glowText 2s ease-in-out infinite alternate;
+}
+@keyframes glowText {
+    from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; }
+    to { text-shadow: 0 0 20px #0ff, 0 0 40px #00f; }
+}
+#welcomeScreen p { font-size: 20px; opacity: 0.8; text-shadow: 0 0 5px #fff; }
+#welcomeScreen #author { margin-top:10px; font-size:18px; opacity:0.8; text-shadow: 0 0 5px #0ff; }
+
+/* Main App */
+#appContainer {
+    display: none;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* Container */
+.container {
+    backdrop-filter: blur(20px);
+    background: rgba(255,255,255,0.05);
+    border-radius: 25px;
+    padding: 40px;
+    width: 450px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.7);
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: containerFade 1.2s ease forwards;
+}
+@keyframes containerFade { from {opacity:0; transform: translateY(-30px);} to {opacity:1; transform:translateY(0);} }
+.container:hover { box-shadow: 0 0 90px rgba(0,255,255,0.7); transform: scale(1.02); }
+
+h2 { margin-bottom: 30px; font-size: 28px; letter-spacing: 1px; text-align: center; text-shadow: 0 0 5px #0ff; }
+
+/* Inputs */
+textarea, input {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 15px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 16px;
+    transition: 0.3s;
+}
+textarea:focus, input:focus { background: rgba(255,255,255,0.2); box-shadow: 0 0 10px #0ff; }
+
+/* Buttons */
+button {
+    padding: 16px 0;
+    margin: 8px 2px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 18px;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+button:hover { transform: scale(1.05); opacity: 0.9; }
+
+/* Encrypt & Decrypt row */
+.button-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 10px;
+}
+button.encrypt, button.decrypt {
+    padding: 16px 0;
+    font-size: 18px;
+    border-radius: 20px;
+    width: 48%;
+}
+
+/* Button colors */
+button.encrypt { background: linear-gradient(45deg, #ff3c00, #ff6f00); color: #fff; }
+button.decrypt { background: linear-gradient(45deg, #006aff, #00c3ff); color: #fff; }
+button.download { background: linear-gradient(45deg, #8e2de2, #4a00e0); color: #fff; }
+button.copy { background: linear-gradient(45deg, #00b894, #00cec9); color: #fff; }
+
+button.encrypt:hover, button.decrypt:hover, button.download:hover, button.copy:hover {
+    box-shadow: 0 0 20px rgba(0,255,255,0.7);
+}
+
+/* Result & countdown */
+#result { margin-top: 20px; min-height: 40px; word-wrap: break-word; text-align: center; font-size: 17px; animation: fadeIn 0.5s ease forwards; }
+#countdown { text-align: center; margin-top: 10px; font-size: 16px; color: #0ff; }
+
+/* Progress bar */
+.progress-bar { width: 0%; height: 6px; background: #00ffcc; border-radius: 3px; margin-top: 10px; transition: width 0.5s ease; }
+
+/* Password strength */
+#passwordStrength { font-weight: bold; margin-top: 5px; font-size: 14px; }
+.strength-weak { color: #ff4d4d; }
+.strength-medium { color: #ffd633; }
+.strength-strong { color: #00ff99; }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.9);} to { opacity: 1; transform: scale(1);} }
+
+/* Responsive */
+@media (max-width: 500px) {
+    .container { width: 90%; padding: 20px; }
+    button.encrypt, button.decrypt { font-size: 16px; padding: 14px 0; width: 48%; }
+    h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="welcomeScreen">
+    <h1>Welcome to ciphervault</h1>
+    <p>Click anywhere to start</p>
+    <p id="author">by ALI EMAD</p>
+</div>
+
+<div id="appContainer">
+<div class="container">
+<h2>Secret Messaging System</h2>
+
+<textarea id="message" placeholder="Enter your message"></textarea>
+<input type="password" id="password" placeholder="Password">
+<label><input type="checkbox" onclick="togglePassword()"> Show Password</label>
+<div id="passwordStrength"></div>
+
+<div class="button-row">
+    <button class="encrypt" onclick="encrypt()">Encrypt</button>
+    <button class="decrypt" onclick="decrypt()">Decrypt</button>
+</div>
+
+<button class="download" onclick="downloadFile()">Download Encrypted File</button>
+<input type="file" onchange="loadFile(event)" style="margin-top: 10px;">
+<button class="copy" onclick="copyText()">Copy</button>
+
+<div class="progress-bar" id="progress"></div>
+<div id="countdown"></div>
+<div id="result"></div>
+</div>
+</div>
+
+<script>
+const welcomeScreen = document.getElementById("welcomeScreen");
+const appContainer = document.getElementById("appContainer");
+welcomeScreen.addEventListener("click", () => {
+    welcomeScreen.style.display = "none";
+    appContainer.style.display = "flex";
+});
+
+async function getKey(password) {
+    const enc = new TextEncoder().encode(password);
+    const hash = await crypto.subtle.digest("SHA-256", enc);
+    return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["encrypt","decrypt"]);
+}
+
+// Password strength
+const passwordInput = document.getElementById("password");
+const strengthEl = document.getElementById("passwordStrength");
+passwordInput.addEventListener("input", updatePasswordStrength);
+
+function updatePasswordStrength() {
+    const pwd = passwordInput.value;
+    let strength = 0;
+    if (pwd.length >= 6) strength++;
+    if (/[A-Z]/.test(pwd)) strength++;
+    if (/[a-z]/.test(pwd)) strength++;
+    if (/[0-9]/.test(pwd)) strength++;
+    if (/[\W_]/.test(pwd)) strength++;
+
+    if (strength <= 2) { strengthEl.innerText = "Weak"; strengthEl.className = "strength-weak"; }
+    else if (strength <= 4) { strengthEl.innerText = "Medium"; strengthEl.className = "strength-medium"; }
+    else { strengthEl.innerText = "Strong"; strengthEl.className = "strength-strong"; }
+
+    if (pwd.length === 0) strengthEl.innerText = "";
+}
+
+// Encrypt
+async function encrypt() {
+    const msg = document.getElementById("message").value;
+    const pwd = passwordInput.value;
+    if (!msg || !pwd) { alert("Please fill all fields"); return; }
+
+    const key = await getKey(pwd);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const progress = document.getElementById("progress");
+    progress.style.width = "10%";
+
+    const encrypted = await crypto.subtle.encrypt({name:"AES-GCM",iv:iv}, key, new TextEncoder().encode(msg));
+    progress.style.width = "70%";
+
+    const data = new Uint8Array([...iv, ...new Uint8Array(encrypted)]);
+    window.currentData = data;
+
+    progress.style.width = "100%";
+    setTimeout(()=> progress.style.width="0%", 500);
+
+    document.getElementById("result").innerText = "Encryption Successful";
+    document.getElementById("countdown").innerText = "";
+}
+
+// Attempts
+let attempts = 3;
+
+// Decrypt
+async function decrypt() {
+    const pwd = passwordInput.value;
+    const decryptBtn = document.querySelector("button.decrypt");
+
+    if (!window.currentData) { alert("No data available"); return; }
+    if (attempts <= 0) { alert("No more attempts left. Decrypt button is disabled."); return; }
+
+    const key = await getKey(pwd);
+    try {
+        const iv = window.currentData.slice(0,12);
+        const data = window.currentData.slice(12);
+        const decrypted = await crypto.subtle.decrypt({name:"AES-GCM",iv:iv}, key, data);
+        const message = new TextDecoder().decode(decrypted);
+
+        document.getElementById("result").innerText = message;
+        let countdown = 60;
+        const countdownEl = document.getElementById("countdown");
+        countdownEl.innerText = `Message will expire in ${countdown}s`;
+
+        const interval = setInterval(() => {
+            countdown--;
+            countdownEl.innerText = `Message will expire in ${countdown}s`;
+            if (countdown <= 0) {
+                clearInterval(interval);
+                window.currentData = null;
+                document.getElementById("result").innerText = "Message deleted (expired)";
+                countdownEl.innerText = "";
+            }
+        }, 1000);
+
+        attempts = 3;
+        decryptBtn.disabled = false;
+
+    } catch {
+        attempts--;
+        alert(`Incorrect password. Attempts left: ${attempts}`);
+        if (attempts <= 0) decryptBtn.disabled = true;
+    }
+}
+
+// Download
+function downloadFile() {
+    if (!window.currentData) { alert("No data available"); return; }
+    const blob = new Blob([window.currentData]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "secret.enc";
+    a.click();
+}
+
+// Load file
+function loadFile(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = ()=> {
+        window.currentData = new Uint8Array(reader.result);
+        document.getElementById("result").innerText = "File loaded successfully";
+        document.getElementById("countdown").innerText = "";
+        attempts = 3;
+        document.querySelector("button.decrypt").disabled = false;
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// Copy
+function copyText() {
+    if (!window.currentData) { alert("No data available"); return; }
+    navigator.clipboard.writeText(document.getElementById("result").innerText);
+    alert("Copied to clipboard");
+}
+
+// Toggle password
+function togglePassword() { passwordInput.type = passwordInput.type === "password" ? "text" : "password"; }
+</script>
+</body>
+</html>
